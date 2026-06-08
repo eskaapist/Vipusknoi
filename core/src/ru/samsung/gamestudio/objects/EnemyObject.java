@@ -19,18 +19,20 @@ public class TrashObject extends GameObject {
     private static final int paddingHorizontal = 30;
 
     public long livesLeft;
+    Random random = new Random();
 
-    public TrashObject(int width, int height, String texturePath, World world) {
+    public TrashObject(int width, int height, String texturePath, World world, int x, int y, int xv, int yv) {
         super(
+
                 texturePath,
-                width / 2 + paddingHorizontal + (new Random()).nextInt((GameSettings.SCREEN_WIDTH - 2 * paddingHorizontal - width)),
-                GameSettings.SCREEN_HEIGHT + height / 2,
+                x,
+                y,
                 width, height,
-                GameSettings.TRASH_BIT,
+                1,
                 world
         );
 
-        body.setLinearVelocity(new Vector2(0, -GameSettings.TRASH_VELOCITY));
+        body.setLinearVelocity(new Vector2(xv , yv));
 
 
         MassData massData = new MassData();
