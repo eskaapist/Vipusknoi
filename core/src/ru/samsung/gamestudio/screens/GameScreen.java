@@ -6,16 +6,13 @@ import static java.lang.Math.min;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.ScreenUtils;
 import ru.samsung.gamestudio.*;
 import ru.samsung.gamestudio.components.*;
-import ru.samsung.gamestudio.managers.ContactManager;
-import ru.samsung.gamestudio.managers.MemoryManager;
-import ru.samsung.gamestudio.objects.BulletObject;
-import ru.samsung.gamestudio.objects.ShipObject;
-import ru.samsung.gamestudio.objects.TrashObject;
+import ru.samsung.gamestudio.objects.EnemyObject;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -24,17 +21,15 @@ public class GameScreen extends ScreenAdapter {
 
     MyGdxGame myGdxGame;
     GameSession gameSession;
-    ShipObject shipObject;
 
-    ArrayList<TrashObject> trashArray;
-    ArrayList<BulletObject> bulletArray;
 
-    ContactManager contactManager;
+    ArrayList<EnemyObject> enemyArray;
+
 
     // PLAY state UI
     MovingBackgroundView backgroundView;
     ImageView topBlackoutView;
-    LiveView liveView;
+
     TextView scoreTextView;
     ButtonView pauseButton;
 
@@ -43,36 +38,32 @@ public class GameScreen extends ScreenAdapter {
     TextView pauseTextView;
     ButtonView homeButton;
     ButtonView continueButton;
+    ButtonView ShootButton;
 
     // ENDED state UI
     TextView recordsTextView;
-    RecordsListView recordsListView;
+
     ButtonView homeButton2;
+
 
     public GameScreen(MyGdxGame myGdxGame) {
         this.myGdxGame = myGdxGame;
         gameSession = new GameSession();
-
-        contactManager = new ContactManager(myGdxGame.world);
-
-        trashArray = new ArrayList<>();
-        bulletArray = new ArrayList<>();
-
-        shipObject = new ShipObject(
-                GameSettings.SCREEN_WIDTH / 2, 150,
-                GameSettings.SHIP_WIDTH, GameSettings.SHIP_HEIGHT,
-                GameResources.SHIP_IMG_PATH,
-                myGdxGame.world
-        );
-
+        enemyArray = new ArrayList<>();
         backgroundView = new MovingBackgroundView(GameResources.BACKGROUND_IMG_PATH);
         topBlackoutView = new ImageView(0, 1180, GameResources.BLACKOUT_TOP_IMG_PATH);
-        liveView = new LiveView(305, 1215);
         scoreTextView = new TextView(myGdxGame.commonWhiteFont, 50, 1215);
         pauseButton = new ButtonView(
                 605, 1200,
                 46, 54,
                 GameResources.PAUSE_IMG_PATH
+        );
+        ShootButton = new ButtonView(
+                40, 100,
+                630, 320,
+                myGdxGame.commonBlackFont,
+                GameResources.BUTTON_SHORT_BG_IMG_PATH,
+                "Shoot"
         );
 
         fullBlackoutView = new ImageView(0, 0, GameResources.BLACKOUT_FULL_IMG_PATH);
@@ -92,8 +83,7 @@ public class GameScreen extends ScreenAdapter {
                 "Continue"
         );
 
-        recordsListView = new RecordsListView(myGdxGame.commonWhiteFont, 690);
-        recordsTextView = new TextView(myGdxGame.largeWhiteFont, 206, 842, "Last records");
+
         homeButton2 = new ButtonView(
                 280, 365,
                 160, 70,
@@ -113,47 +103,80 @@ public class GameScreen extends ScreenAdapter {
     public void render(float delta) {
 
         handleInput();
-
-        if (gameSession.state == GameState.PLAYING) {
-            if (gameSession.shouldSpawnTrash()) {
-                TrashObject trashObject = new TrashObject(
-                        GameSettings.TRASH_WIDTH, GameSettings.TRASH_HEIGHT,
-                        GameResources.TRASH_IMG_PATH,
-                        myGdxGame.world
-                );
-                Random random = new Random();
-                trashObject.livesLeft = min((gameSession.destructedTrashNumber / 15 + 1) + random(3),100);
-                System.out.println(gameSession.destructedTrashNumber);
-                trashArray.add(trashObject);
-            }
-
-            if (shipObject.needToShoot()) {
-                BulletObject laserBullet = new BulletObject(
-                        shipObject.getX(), shipObject.getY() + shipObject.height / 2,
-                        GameSettings.BULLET_WIDTH, GameSettings.BULLET_HEIGHT,
-                        GameResources.BULLET_IMG_PATH,
-                        myGdxGame.world
-                );
-
-                bulletArray.add(laserBullet);
-                if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.shootSound.play();
-            }
-
-            if (!shipObject.isAlive()) {
-                gameSession.endGame();
-                recordsListView.setRecords(MemoryManager.loadRecordsTable());
-            }
-
-            updateTrash();
-            updateBullets();
-            backgroundView.move();
-            gameSession.updateScore();
-            scoreTextView.setText("Score: " + gameSession.getScore());
-            liveView.setLeftLives(shipObject.getLiveLeft());
-            shipObject.needminus = min(gameSession.destructedTrashNumber * 5,298);
-            myGdxGame.stepWorld();
+        for (int i = 0; i < enemyArray.size(); i++){
+            if (enemyArray.get(i).isAlive() && enemyArray.get(i).contains(360, 850))
+                myGdxGame.setScreen(myGdxGame.menuScreen);
         }
 
+
+        if (gameSession.state == GameState.PLAYING) {
+            if (gameSession.shouldSpawn()) {
+                int type = random(0,5);
+                int x = 0;
+                int y = 0;
+                int xv = 0;
+                int yv = 0;
+                if (type == 0)
+                {
+                    x = 185;
+                    y = 490;
+                    xv = 2;
+                    yv = 4;
+                }
+                else if(type == 1)
+                {
+                    x = 100;
+                    y = 1150;
+                    xv = 3;
+                    yv = -3;
+                }
+                else if(type == 2)
+                {
+                    x = 20;
+                    y = 850;
+                    xv = 4;
+                    yv = 0;
+                }
+                else if(type == 3)
+                {
+                    x = 360;
+                    y = 415;
+                    xv = 0;
+                    yv = 4;
+                }
+                else if(type == 4)
+                {
+                    x = 695;
+                    y = 745;
+                    xv = -3;
+                    yv = 1;
+                }
+                else if(type == 5)
+                {
+                    x = 666;
+                    y = 1060;
+                    xv = -4;
+                    yv = -3;
+                }
+                EnemyObject enemyObject = new EnemyObject(
+                        GameSettings.WIDTH, GameSettings.HEIGHT,
+                        GameResources.ENEMY_IMG_PATH,
+                        myGdxGame.world,
+                        x,
+                        y,
+                        xv,
+                        yv
+                );
+                Random random = new Random();
+                enemyArray.add(enemyObject);
+            }
+            updateEnemy();
+
+            gameSession.updateScore();
+            scoreTextView.setText("Score: " + gameSession.getScore());
+            myGdxGame.stepWorld();
+        }
+        myGdxGame.camera.update();
         draw();
     }
 
@@ -166,7 +189,19 @@ public class GameScreen extends ScreenAdapter {
                     if (pauseButton.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
                         gameSession.pauseGame();
                     }
-                    shipObject.move(myGdxGame.touch);
+                    for (int i = 0; i < enemyArray.size(); i++){
+                        if (enemyArray.get(i).isAlive() && enemyArray.get(i).contains(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                            enemyArray.get(i).lock = true;
+                        }
+                    }
+                    if (ShootButton.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
+                        for (int i = 0; i < enemyArray.size(); i++){
+                            if (enemyArray.get(i).isAlive() && enemyArray.get(i).lock) {
+                                enemyArray.get(i).hit();
+
+                            }
+                        }
+                    }
                     break;
 
                 case PAUSED:
@@ -197,13 +232,11 @@ public class GameScreen extends ScreenAdapter {
 
         myGdxGame.batch.begin();
         backgroundView.draw(myGdxGame.batch);
-        for (TrashObject trash : trashArray) trash.draw(myGdxGame.batch);
-        shipObject.draw(myGdxGame.batch);
-        for (BulletObject bullet : bulletArray) bullet.draw(myGdxGame.batch);
+        for (EnemyObject enemyObject : enemyArray) enemyObject.draw(myGdxGame.batch);
         topBlackoutView.draw(myGdxGame.batch);
         scoreTextView.draw(myGdxGame.batch);
-        liveView.draw(myGdxGame.batch);
         pauseButton.draw(myGdxGame.batch);
+        ShootButton.draw(myGdxGame.batch);
 
         if (gameSession.state == GameState.PAUSED) {
             fullBlackoutView.draw(myGdxGame.batch);
@@ -213,59 +246,34 @@ public class GameScreen extends ScreenAdapter {
         } else if (gameSession.state == GameState.ENDED) {
             fullBlackoutView.draw(myGdxGame.batch);
             recordsTextView.draw(myGdxGame.batch);
-            recordsListView.draw(myGdxGame.batch);
+
             homeButton2.draw(myGdxGame.batch);
         }
 
         myGdxGame.batch.end();
 
     }
+    private void updateEnemy() {
+        for (int i = 0; i < enemyArray.size(); i++) {
 
-    private void updateTrash() {
-        for (int i = 0; i < trashArray.size(); i++) {
+            boolean hasToBeDestroyed = !enemyArray.get(i).isAlive() || !enemyArray.get(i).isInFrame();
 
-            boolean hasToBeDestroyed = !trashArray.get(i).isAlive() || !trashArray.get(i).isInFrame();
-
-            if (!trashArray.get(i).isAlive()) {
+            if (!enemyArray.get(i).isAlive()) {
                 gameSession.destructionRegistration();
-                if (myGdxGame.audioManager.isSoundOn) myGdxGame.audioManager.explosionSound.play(0.2f);
             }
 
             if (hasToBeDestroyed) {
-                myGdxGame.world.destroyBody(trashArray.get(i).body);
-                trashArray.remove(i--);
+                myGdxGame.world.destroyBody(enemyArray.get(i).body);
+                enemyArray.remove(i--);
             }
         }
     }
-
-    private void updateBullets() {
-        for (int i = 0; i < bulletArray.size(); i++) {
-            if (bulletArray.get(i).hasToBeDestroyed()) {
-                myGdxGame.world.destroyBody(bulletArray.get(i).body);
-                bulletArray.remove(i--);
-            }
-        }
-    }
-
     private void restartGame() {
 
-        for (int i = 0; i < trashArray.size(); i++) {
-            myGdxGame.world.destroyBody(trashArray.get(i).body);
-            trashArray.remove(i--);
+        for (int i = 0; i < enemyArray.size(); i++) {
+            myGdxGame.world.destroyBody(enemyArray.get(i).body);
+            enemyArray.remove(i--);
         }
-
-        if (shipObject != null) {
-            myGdxGame.world.destroyBody(shipObject.body);
-        }
-
-        shipObject = new ShipObject(
-                GameSettings.SCREEN_WIDTH / 2, 150,
-                GameSettings.SHIP_WIDTH, GameSettings.SHIP_HEIGHT,
-                GameResources.SHIP_IMG_PATH,
-                myGdxGame.world
-        );
-
-        bulletArray.clear();
         gameSession.startGame();
     }
 

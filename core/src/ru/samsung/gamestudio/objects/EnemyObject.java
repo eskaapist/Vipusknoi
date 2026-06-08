@@ -3,32 +3,28 @@ package ru.samsung.gamestudio.objects;
 import static com.badlogic.gdx.math.MathUtils.random;
 
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.physics.box2d.Fixture;
-import com.badlogic.gdx.physics.box2d.FixtureDef;
 import com.badlogic.gdx.physics.box2d.MassData;
 import com.badlogic.gdx.physics.box2d.World;
-import com.badlogic.gdx.utils.TimeUtils;
-
-import ru.samsung.gamestudio.GameSession;
-import ru.samsung.gamestudio.GameSettings;
 
 import java.util.Random;
 
-public class TrashObject extends GameObject {
+import ru.samsung.gamestudio.GameSettings;
+
+public class EnemyObject extends GameObject {
 
     private static final int paddingHorizontal = 30;
 
-    public long livesLeft;
+    public long livesLeft = 1;
     Random random = new Random();
 
-    public TrashObject(int width, int height, String texturePath, World world, int x, int y, int xv, int yv) {
+    public EnemyObject(int width, int height, String texturePath, World world, int x, int y, int xv, int yv) {
         super(
 
                 texturePath,
                 x,
                 y,
                 width, height,
-                1,
+                GameSettings.BIT,
                 world
         );
 
@@ -39,6 +35,14 @@ public class TrashObject extends GameObject {
         massData.mass = 1000f;
         body.setMassData(massData);
         body.setMassData(massData);
+    }
+
+
+    public boolean contains(float touchX, float touchY) {
+        return touchX >= getX() - width / 2f &&
+                touchX <= getX() + width / 2f &&
+                touchY >= getY() - height / 2f &&
+                touchY <= getY() + height / 2f;
     }
 
     public boolean isAlive() {
@@ -53,4 +57,8 @@ public class TrashObject extends GameObject {
     public void hit() {
         livesLeft -= 1;
     }
+     public boolean lock = false;
+
+
+
 }

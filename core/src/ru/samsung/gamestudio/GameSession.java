@@ -1,6 +1,6 @@
 package ru.samsung.gamestudio;
 import com.badlogic.gdx.utils.TimeUtils;
-import ru.samsung.gamestudio.managers.MemoryManager;
+
 
 import java.util.ArrayList;
 
@@ -8,11 +8,11 @@ import java.util.ArrayList;
 public class GameSession {
 
     public GameState state;
-    long nextTrashSpawnTime;
+    long nextSpawnTime;
     public long sessionStartTime;
     long pauseStartTime;
     private int score;
-    public int destructedTrashNumber;
+    public int destructedNumber;
 
     public GameSession() {
     }
@@ -20,10 +20,10 @@ public class GameSession {
     public void startGame() {
         state = GameState.PLAYING;
         score = 0;
-        destructedTrashNumber = 0;
+        destructedNumber = 0;
         sessionStartTime = TimeUtils.millis();
-        nextTrashSpawnTime = sessionStartTime + (long) (GameSettings.STARTING_TRASH_APPEARANCE_COOL_DOWN
-                * getTrashPeriodCoolDown());
+        nextSpawnTime = sessionStartTime + (long) (GameSettings.STARTING_APPEARANCE_COOL_DOWN
+                * getPeriodCoolDown());
     }
 
     public void pauseGame() {
@@ -39,40 +39,30 @@ public class GameSession {
     public void endGame() {
         updateScore();
         state = GameState.ENDED;
-        ArrayList<Integer> recordsTable = MemoryManager.loadRecordsTable();
-        if (recordsTable == null) {
-            recordsTable = new ArrayList<>();
-        }
-        int foundIdx = 0;
-        for (; foundIdx < recordsTable.size(); foundIdx++) {
-            if (recordsTable.get(foundIdx) < getScore()) break;
-        }
-        recordsTable.add(foundIdx, getScore());
-        MemoryManager.saveTableOfRecords(recordsTable);
     }
 
     public void destructionRegistration() {
-        destructedTrashNumber += 1;
+        destructedNumber += 1;
     }
 
     public void updateScore() {
-        score = (int) (TimeUtils.millis() - sessionStartTime) / 100 + destructedTrashNumber * 100;
+        score = (int) (TimeUtils.millis() - sessionStartTime) / 100 + destructedNumber * 100;
     }
 
     public int getScore() {
         return score;
     }
 
-    public boolean shouldSpawnTrash() {
-        if (nextTrashSpawnTime <= TimeUtils.millis()) {
-            nextTrashSpawnTime = TimeUtils.millis() + (long) (GameSettings.STARTING_TRASH_APPEARANCE_COOL_DOWN
-                    * getTrashPeriodCoolDown());
+    public boolean shouldSpawn() {
+        if (nextSpawnTime <= TimeUtils.millis()) {
+            nextSpawnTime = TimeUtils.millis() + (long) (GameSettings.STARTING_APPEARANCE_COOL_DOWN
+                    * getPeriodCoolDown());
             return true;
         }
         return false;
     }
 
-    private float getTrashPeriodCoolDown() {
+    private float getPeriodCoolDown() {
         return (float) Math.exp(-0.001 * (TimeUtils.millis() - sessionStartTime + 1) / 1000);
     }
 }

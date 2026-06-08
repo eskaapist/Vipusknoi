@@ -25,9 +25,8 @@ public class MenuScreen extends ScreenAdapter {
         this.myGdxGame = myGdxGame;
 
         backgroundView = new MovingBackgroundView(GameResources.BACKGROUND_IMG_PATH);
-        titleView = new TextView(myGdxGame.largeWhiteFont, 180, 960, "Space Cleaner");
+        titleView = new TextView(myGdxGame.largeWhiteFont, 180, 960, "Radar Game");
         startButtonView = new ButtonView(140, 646, 440, 70, myGdxGame.commonBlackFont, GameResources.BUTTON_LONG_BG_IMG_PATH, "start");
-        settingsButtonView = new ButtonView(140, 551, 440, 70, myGdxGame.commonBlackFont, GameResources.BUTTON_LONG_BG_IMG_PATH, "settings");
         exitButtonView = new ButtonView(140, 456, 440, 70, myGdxGame.commonBlackFont, GameResources.BUTTON_LONG_BG_IMG_PATH, "exit");
     }
 
@@ -45,7 +44,6 @@ public class MenuScreen extends ScreenAdapter {
         backgroundView.draw(myGdxGame.batch);
         titleView.draw(myGdxGame.batch);
         exitButtonView.draw(myGdxGame.batch);
-        settingsButtonView.draw(myGdxGame.batch);
         startButtonView.draw(myGdxGame.batch);
 
         myGdxGame.batch.end();
@@ -60,9 +58,6 @@ public class MenuScreen extends ScreenAdapter {
             }
             if (exitButtonView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
                 Gdx.app.exit();
-            }
-            if (settingsButtonView.isHit(myGdxGame.touch.x, myGdxGame.touch.y)) {
-                myGdxGame.setScreen(myGdxGame.settingsScreen);
             }
         }
     }
